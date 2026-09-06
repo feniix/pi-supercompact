@@ -6,13 +6,15 @@ Commit when a task is completed.
 
 Do not push or publish unless explicitly authorized.
 
-## Validation
+## Verification
+
+Run before completion:
 
 ```bash
+npm run format:check
 npm run typecheck
 npm run test
 npm run build
-npm run format
 npm pack --dry-run
 ```
 
