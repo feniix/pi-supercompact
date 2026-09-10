@@ -623,7 +623,7 @@ describe("commands and menu", () => {
     }
     expect(harness.pi.sendMessage).not.toHaveBeenCalled();
     expect(harness.ctx.ui.notify).toHaveBeenLastCalledWith(
-      "Usage: /supercompact [run [--stop|-s|--continue|-c] [extra context] | force [--stop|-s|--continue|-c] [extra context] | auto-enable | auto-disable | agent-driven-allow | agent-driven-allow-once | agent-driven-deny | abort]",
+      "Usage: /supercompact [run [-c|--continue|-s|--stop] [extra context] | force [-c|--continue|-s|--stop] [extra context] | auto-enable | auto-disable | agent-driven-allow | agent-driven-allow-once | agent-driven-deny | abort]",
       "error",
     );
   });
@@ -634,12 +634,12 @@ describe("commands and menu", () => {
       [
         [
           "run",
-          "run [--stop | --continue]",
+          "run [-c | --continue | -s | --stop]",
           "Prepare a checkpoint; use flags to override continuation",
         ],
         [
           "force",
-          "force [--stop | --continue]",
+          "force [-c | --continue | -s | --stop]",
           "Compact now; use flags to override continuation",
         ],
         ["auto-enable", "auto-enable", "Enable automatic supercompaction"],
@@ -668,14 +668,14 @@ describe("commands and menu", () => {
     );
     expect(harness.command().getArgumentCompletions("run --")).toEqual([
       {
-        value: "run --stop",
-        label: "--stop",
-        description: "First option; override continuation to stop",
-      },
-      {
         value: "run --continue",
         label: "--continue",
         description: "First option; override continuation to continue",
+      },
+      {
+        value: "run --stop",
+        label: "--stop",
+        description: "First option; override continuation to stop",
       },
     ]);
     expect(harness.command().getArgumentCompletions("force --s")).toEqual([
@@ -687,14 +687,9 @@ describe("commands and menu", () => {
     ]);
     expect(harness.command().getArgumentCompletions("force -")).toEqual([
       {
-        value: "force --stop",
-        label: "--stop",
-        description: "First option; override continuation to stop",
-      },
-      {
-        value: "force -s",
-        label: "-s",
-        description: "Shorthand for --stop",
+        value: "force -c",
+        label: "-c",
+        description: "Shorthand for --continue",
       },
       {
         value: "force --continue",
@@ -702,9 +697,14 @@ describe("commands and menu", () => {
         description: "First option; override continuation to continue",
       },
       {
-        value: "force -c",
-        label: "-c",
-        description: "Shorthand for --continue",
+        value: "force -s",
+        label: "-s",
+        description: "Shorthand for --stop",
+      },
+      {
+        value: "force --stop",
+        label: "--stop",
+        description: "First option; override continuation to stop",
       },
     ]);
   });
@@ -732,7 +732,7 @@ describe("commands and menu", () => {
     }
     expect(harness.pi.sendMessage).not.toHaveBeenCalled();
     expect(harness.ctx.ui.notify).toHaveBeenLastCalledWith(
-      "Usage: /supercompact [run [--stop|-s|--continue|-c] [extra context] | force [--stop|-s|--continue|-c] [extra context] | auto-enable | auto-disable | agent-driven-allow | agent-driven-allow-once | agent-driven-deny | abort]",
+      "Usage: /supercompact [run [-c|--continue|-s|--stop] [extra context] | force [-c|--continue|-s|--stop] [extra context] | auto-enable | auto-disable | agent-driven-allow | agent-driven-allow-once | agent-driven-deny | abort]",
       "error",
     );
   });

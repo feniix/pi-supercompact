@@ -29,13 +29,13 @@ const DEFAULT_FORCE_THRESHOLD_PERCENT = 90;
 const INVALID_THRESHOLDS_MESSAGE =
   "supercompact thresholds must be between 0 and 100, with thresholdPercent below forceThresholdPercent";
 const USAGE =
-  "Usage: /supercompact [run [--stop|-s|--continue|-c] [extra context] | force [--stop|-s|--continue|-c] [extra context] | auto-enable | auto-disable | agent-driven-allow | agent-driven-allow-once | agent-driven-deny | abort]";
+  "Usage: /supercompact [run [-c|--continue|-s|--stop] [extra context] | force [-c|--continue|-s|--stop] [extra context] | auto-enable | auto-disable | agent-driven-allow | agent-driven-allow-once | agent-driven-deny | abort]";
 
 const CONTINUATION_OPTIONS: Array<[string, ContinuationAction]> = [
-  ["--stop", "stop"],
-  ["-s", "stop"],
-  ["--continue", "continue"],
   ["-c", "continue"],
+  ["--continue", "continue"],
+  ["-s", "stop"],
+  ["--stop", "stop"],
 ];
 
 export type ContinuationAction = "continue" | "stop";
@@ -2590,14 +2590,14 @@ export default function supercompactExtension(pi: ExtensionAPI): void {
       // include the subcommand, not just the flag token.
       const flagMatch = /^(run|force)\s+(-{1,2}\S*)$/.exec(prefix);
       if (flagMatch) {
-        const flags = ["--stop", "-s", "--continue", "-c"].filter((flag) =>
+        const flags = ["-c", "--continue", "-s", "--stop"].filter((flag) =>
           flag.startsWith(flagMatch[2]),
         );
         const descriptions: Record<string, string> = {
-          "--stop": "First option; override continuation to stop",
-          "-s": "Shorthand for --stop",
-          "--continue": "First option; override continuation to continue",
           "-c": "Shorthand for --continue",
+          "--continue": "First option; override continuation to continue",
+          "-s": "Shorthand for --stop",
+          "--stop": "First option; override continuation to stop",
         };
         return flags.length === 0
           ? null
@@ -2611,13 +2611,13 @@ export default function supercompactExtension(pi: ExtensionAPI): void {
       const commands = [
         {
           value: "run",
-          label: "run [--stop | --continue]",
+          label: "run [-c | --continue | -s | --stop]",
           description:
             "Prepare a checkpoint; use flags to override continuation",
         },
         {
           value: "force",
-          label: "force [--stop | --continue]",
+          label: "force [-c | --continue | -s | --stop]",
           description: "Compact now; use flags to override continuation",
         },
         {

@@ -39,8 +39,8 @@ pi -e ./src/index.ts
 
 ```text
 /supercompact
-/supercompact run [--stop|-s|--continue|-c] [extra context]
-/supercompact force [--stop|-s|--continue|-c] [extra context]
+/supercompact run [-c|--continue|-s|--stop] [extra context]
+/supercompact force [-c|--continue|-s|--stop] [extra context]
 /supercompact agent-driven-allow
 /supercompact agent-driven-allow-once
 /supercompact agent-driven-deny
@@ -85,7 +85,7 @@ Use `/supercompact auto-enable` or `/supercompact auto-disable` to override the 
 
 The checkpoint follows the active session's scope and rules. It does not assume that every session has a repository, files to edit, validation to run, or changes to commit.
 
-`--stop` and `--continue` are optional authoritative continuation flags. The shorthands `-s` and `-c` are equivalent. They must appear immediately after `run`; the selected value is carried through preparation and cannot be changed by the agent. A conflicting or unknown leading option is rejected. Use `/supercompact abort` to cancel a flagged preparation before it is consumed.
+`-c`, `--continue`, `-s`, and `--stop` are optional authoritative continuation flags. Each shorthand is equivalent to its long form. They must appear immediately after `run`; the selected value is carried through preparation and cannot be changed by the agent. A conflicting or unknown leading option is rejected. Use `/supercompact abort` to cancel a flagged preparation before it is consumed.
 
 If user input is required, the agent asks and waits. The one-off authorization remains pending across turns until it is used, canceled, denied, or replaced by session lifecycle activity.
 
@@ -97,7 +97,7 @@ If user input is required, the agent asks and waits. The one-off authorization r
 /supercompact force --continue preserve the active objective
 ```
 
-`force` immediately starts the continuation-decision, canonical-summary, and native-compaction workflow. It bypasses preparation and final confirmation because the command itself is explicit user authorization. It remains available when agent-driven requests are denied. An explicit `--stop`, `-s`, `--continue`, or `-c` must appear immediately after `force`; the selected value is authoritative and the dedicated decision turn must record that exact value. Use `/supercompact abort` to cancel a flagged force workflow before native compaction.
+`force` immediately starts the continuation-decision, canonical-summary, and native-compaction workflow. It bypasses preparation and final confirmation because the command itself is explicit user authorization. It remains available when agent-driven requests are denied. An explicit `-c`, `--continue`, `-s`, or `--stop` must appear immediately after `force`; the selected value is authoritative and the dedicated decision turn must record that exact value. Use `/supercompact abort` to cancel a flagged force workflow before native compaction.
 
 ### Allow one agent-driven request
 
@@ -214,13 +214,13 @@ The hidden preparation prompt asks the agent to:
 
 The confirmation dialog whitespace-normalizes agent-created values—the next action and additional summary context—and limits them to the first 10 words plus `…` when longer. Major blocks are separated by one blank line. The complete values remain unchanged in workflow state, the canonical summary prompt, restored context, and continuation metadata, and user-supplied run context always travels in full through the same paths even though it never appears in a dialog.
 
-When configured confirmation is enabled, the extension locks it before opening the dialog and rechecks authorization afterward. Otherwise configured, live-session, one-shot, automatic, `run`, and `force` authorization opens no dialog and begins the same guarded canonical-summary path directly. A confirmed or explicitly authorized `stop` is a hard constraint. Without an explicit command flag, a `continue` choice is permission, not a mandate: the dedicated decision phase may conservatively choose `stop` when work is complete, blocked, awaiting input, or uncertain. Explicit `--stop` and `--continue` flags are authoritative user choices and cannot be changed by the agent; `/supercompact abort` is the pre-compaction cancellation path.
+When configured confirmation is enabled, the extension locks it before opening the dialog and rechecks authorization afterward. Otherwise configured, live-session, one-shot, automatic, `run`, and `force` authorization opens no dialog and begins the same guarded canonical-summary path directly. A confirmed or explicitly authorized `stop` is a hard constraint. Without an explicit command flag, a `continue` choice is permission, not a mandate: the dedicated decision phase may conservatively choose `stop` when work is complete, blocked, awaiting input, or uncertain. Explicit `--continue` and `--stop` flags are authoritative user choices and cannot be changed by the agent; `/supercompact abort` is the pre-compaction cancellation path.
 
 ### Canonical summary workflow
 
 For an unprepared `force` request, the extension:
 
-An explicit `--stop` or `--continue` flag does not remove the dedicated decision turn. It constrains that turn to record the selected value, while unflagged requests retain conservative agent-selected continuation.
+An explicit `--continue` or `--stop` flag does not remove the dedicated decision turn. It constrains that turn to record the selected value, while unflagged requests retain conservative agent-selected continuation.
 
 1. Queues a short, dedicated continuation-decision turn.
 2. Records a schema-validated `continue` or `stop` decision through the internal tool, with no other tool calls allowed.

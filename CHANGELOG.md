@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Order continuation flags alphabetically, with each shorthand before its long form, in command usage, documentation, and autocomplete.
+
 ## 0.5.3 - 2026-09-03
 
 - Clarify that files read before compaction may no longer be in model context and should be re-read when their exact contents matter.
