@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.5.4 - 2026-09-10
+
 - Order continuation flags alphabetically, with each shorthand before its long form, in command usage, documentation, and autocomplete.
 
 ## 0.5.3 - 2026-09-03
