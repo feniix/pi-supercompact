@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Target Pi 1.0.4+ within the 1.x release line and pin the development baseline to 1.0.4.
+- Keep both workflow-control tools model-only so codemode and nested tool calls cannot drive compaction.
+- Use the host-provided TypeBox peer instead of installing a separate runtime copy.
+- Add isolated real-Pi runtime regressions for native compaction, exact handoff restoration, continuation, cancellation, repeated compaction, and automatic thresholds.
+- Add a development dependency lockfile and CI checks on Node.js 22 and 24.
+- Point Git installation and repository metadata at the feniix fork; the upstream npm package is unchanged.
+
 ## 0.5.4 - 2026-09-10
 
 - Order continuation flags alphabetically, with each shorthand before its long form, in command usage, documentation, and autocomplete.

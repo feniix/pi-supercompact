@@ -3030,6 +3030,20 @@ describe("summary helper contracts", () => {
 });
 
 describe("stable-schema runtime gates", () => {
+  it("keeps workflow-control tools model-only so nested calls cannot drive compaction", () => {
+    const harness = createHarness();
+
+    expect(
+      harness.registeredTools().map((tool) => ({
+        name: tool.name,
+        exposure: tool.exposure,
+      })),
+    ).toEqual([
+      { name: DECISION_TOOL_NAME, exposure: "model-only" },
+      { name: AGENT_TOOL_NAME, exposure: "model-only" },
+    ]);
+  });
+
   it("registers each tool once and never changes active tools", async () => {
     const harness = createHarness();
     const initialTools = harness.activeTools();

@@ -1122,6 +1122,7 @@ export default function supercompactExtension(pi: ExtensionAPI): void {
 
   pi.registerTool({
     name: DECISION_TOOL_NAME,
+    exposure: "model-only",
     label: "Supercompact Decision",
     description:
       "Internal continuation marker for the dedicated decision turn; call only when requested, otherwise ignored.",
@@ -1484,6 +1485,7 @@ export default function supercompactExtension(pi: ExtensionAPI): void {
 
   pi.registerTool({
     name: AGENT_TOOL_NAME,
+    exposure: "model-only",
     label: "Supercompact",
     description:
       "Request supercompaction after preparation: refresh durable context, finish or preserve authorized work, surface blockers, choose continue or stop, and give one exact next action. Availability is not authorization. Call after /supercompact preparation or when agent-driven permission may exist; explicit /supercompact runs need no confirmation, while configured agent-driven requests may require it. Do not retry denied, declined, revoked, busy, unavailable, or confirmation-required headless requests.",

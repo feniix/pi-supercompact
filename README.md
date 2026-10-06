@@ -6,13 +6,17 @@
 
 A [Pi](https://pi.dev) extension for deliberate, loss-resistant context compaction.
 
+This fork of [arcanemachine/pi-supercompact](https://github.com/arcanemachine/pi-supercompact)
+targets stable Pi 1.0.4+. Install it from this fork's Git URL to get these changes;
+the upstream npm package does not contain them.
+
 It provides a focused pre-compaction checkpoint, optional automatic supercompaction, configurable confirmation for agent-driven requests, one-shot and live-session agent-driven permission, a canonical full-context handoff, Pi native compaction, invisible handoff restoration, and conservative continuation of authorized work. An explicit `run` or `force` is itself the user authorization and never opens a confirmation dialog.
 
 > Like this extension? See [my other Pi extensions](https://github.com/arcanemachine/pi-projects).
 
 ## Requirements
 
-- Pi 0.80.10 or later
+- Pi 1.0.4 or later within the 1.x release line
 - Node.js 22.19.0 or later for package development
 
 ## Installation
@@ -20,13 +24,7 @@ It provides a focused pre-compaction checkpoint, optional automatic supercompact
 From GitHub:
 
 ```bash
-pi install git:github.com/arcanemachine/pi-supercompact
-```
-
-From npm after publication:
-
-```bash
-pi install npm:@arcanemachine/pi-supercompact
+pi install git:github.com/feniix/pi-supercompact
 ```
 
 For local development:
@@ -178,6 +176,10 @@ The extension registers these tools once when it loads and keeps their schemas a
 - `supercompact` — the public request interface
 - `record_supercompact_decision` — internal canonical-summary workflow control
 
+Both use Pi's `model-only` exposure: the model can call them directly, but
+codemode scripts and other tools cannot call them through `ctx.executeTool()`.
+Workflow control belongs to the active assistant turn, not to a nested tool call.
+
 Tool visibility does not grant authority. The public tool checks effective configured or live-session permission, an unused `run` grant, or an armed one-shot grant; workflow and confirmation state; internal-tool availability; exact-next-action validity; UI capability when configured confirmation is enabled; and authorization again at the last applicable boundary. The internal tool accepts exactly one short call only during the dedicated continuation-decision phase, with no other tool calls, and all confirmed stop constraints intact. Incidental prose is tolerated. Calls outside that phase are ignored silently instead of generating corrective context. The following canonical-summary phase accepts only a non-empty ordinary Markdown handoff and no tool calls.
 
 The extension never changes Pi's active tool selection to enforce permission. If the user or host excludes a required extension tool, the extension respects that choice. `force` fails before creating workflow state when the internal decision tool is unavailable. Prepared requests only require the public request tool because they carry their continuation outcome directly; the extension explains when a required tool must be re-enabled or the extension reloaded with its tools available. `agent-driven-allow`, `agent-driven-allow-once`, and `agent-driven-deny` update or arm session-local permission while reporting that execution remains unavailable. `abort` never changes the active tool selection.
@@ -298,12 +300,28 @@ The workflow is bounded and leaves the session usable:
 ## Development
 
 ```bash
-npm install --ignore-scripts --workspaces=false
+npm ci --ignore-scripts
+npm run format:check
 npm run typecheck
 npm run test
 npm run build
-npm run format
 npm pack --dry-run
 ```
 
 The package is source-loaded by Pi from `src/index.ts`; no compiled runtime artifact is required.
+
+Pi, pi-tui, and TypeBox are host-provided peer dependencies, not bundled runtime
+copies. Development dependencies pin the Pi 1.0.4 baseline, and `package-lock.json`
+records the development dependency graph.
+
+The test suite includes mocked extension tests and real Pi SDK sessions that load
+`src/index.ts` through Pi's extension loader. Only the model stream is simulated:
+Pi handles tool execution, session projection, native compaction, and continuation.
+These isolated sessions make no external model calls and do not use personal
+credentials or settings. They cover manual and automatic thresholds, prepared and
+force workflows, exact handoff restoration, cancellation, repeated compaction,
+preserved prompt/tool declarations, nested-call rejection, and native threshold
+compaction without a duplicate compaction.
+
+These tests verify runtime sequencing, not model-written handoff quality or
+interactive TUI/RPC dialogs. CI runs the checks on Node.js 22 and 24.
